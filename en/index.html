@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mail Auth Check | Check SPF, DMARC and DKIM for any domain</title><meta name="description" content="A free tool that checks the SPF, DMARC, DKIM and MX records of any domain, gives a score and explains every issue and how to fix it. Runs in your browser, no account."><meta name="keywords" content="SPF checker, DMARC checker, DKIM, email spoofing, email security, DNS records">
+<meta name="author" content="Abdelfattah Abdelhamed"><meta name="robots" content="index, follow, max-image-preview:large"><meta name="theme-color" content="#0a0e17">
+<link rel="canonical" href="https://devabdelfatah.github.io/mail-auth-check/en/"><link rel="alternate" hreflang="ar" href="https://devabdelfatah.github.io/mail-auth-check/"><link rel="alternate" hreflang="en" href="https://devabdelfatah.github.io/mail-auth-check/en/"><link rel="alternate" hreflang="x-default" href="https://devabdelfatah.github.io/mail-auth-check/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Mail Auth Check"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:title" content="Mail Auth Check: SPF, DMARC and DKIM"><meta property="og:description" content="See in seconds whether your domain is protected against email spoofing."><meta property="og:url" content="https://devabdelfatah.github.io/mail-auth-check/en/"><meta property="og:image" content="https://devabdelfatah.github.io/mail-auth-check/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mail Auth Check">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mail Auth Check: SPF, DMARC and DKIM"><meta name="twitter:description" content="See in seconds whether your domain is protected against email spoofing."><meta name="twitter:image" content="https://devabdelfatah.github.io/mail-auth-check/og.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Mail Auth Check", "url": "https://devabdelfatah.github.io/mail-auth-check/en/", "applicationCategory": "SecurityApplication", "operatingSystem": "Any", "inLanguage": "en", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free tool that checks the SPF, DMARC, DKIM and MX records of any domain and gives a score with fix guidance.", "image": "https://devabdelfatah.github.io/mail-auth-check/og.png", "author": {"@type": "Person", "name": "Abdelfattah Abdelhamed", "url": "https://github.com/DevAbdelfatah"}}, {"@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Can anyone check any domain?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The records checked are already public in DNS. The tool does not contact the domain's mail servers."}}, {"@type": "Question", "name": "What is the difference between SPF, DKIM and DMARC?", "acceptedAnswer": {"@type": "Answer", "text": "SPF lists the servers allowed to send, DKIM signs messages with a key, and DMARC ties both to the From address and says what a receiver should do on failure."}}, {"@type": "Question", "name": "How do I find my DKIM selector?", "acceptedAnswer": {"@type": "Answer", "text": "Open a real message the domain sent, view the message headers and look for the s= field in DKIM-Signature."}}]}]}</script>
+<script>try{var l=localStorage.getItem('dev-lang');if(l&&l!=='en')location.replace('../'+('en'==='ar'?'en/':''))}catch(x){}</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0e17;--panel:#111826;--panel2:#0c111c;--line:rgba(255,255,255,.1);--text:#eef2ff;--muted:#a3b0c8;--accent:#70f0c0;--accent2:#6cc8ff;--red:#ff707d;--amber:#f5c46c}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f6fb;--panel:#fff;--panel2:#eaf0f8;--line:rgba(10,20,40,.12);--text:#101828;--muted:#4b566c;--accent:#0a8a62;--accent2:#1b64c0;--red:#c92a3a;--amber:#a86a10}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font-family:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.85;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}.hidden{display:none!important}
+.ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:66px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900}.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#8affd2,#4ea8ff);display:grid;place-items:center;color:#07131b}
+.tools{display:flex;gap:10px}.ib{height:40px;min-width:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:.85rem}
+.hero{text-align:center;padding:64px 0 28px}.pill{display:inline-block;padding:4px 16px;border:1px solid var(--line);border-radius:99px;color:var(--accent);font-size:.85rem;margin-bottom:20px}
+h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.5;font-weight:900}h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);max-width:640px;margin:18px auto 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px)}
+form{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);direction:ltr;text-align:left}
+.btn{border:0;cursor:pointer;border-radius:13px;padding:13px 28px;font-weight:800;background:linear-gradient(110deg,#87ffd2,#6cc8ff);color:#07131b}.btn:disabled{opacity:.6;cursor:wait}
+.g{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-weight:600}
+.hint{font-size:.82rem;color:var(--muted);margin-top:14px}.err{color:var(--red);margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center;font-size:.85rem;color:var(--muted)}.chip{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:3px 14px;cursor:pointer;color:var(--muted)}
+.res{margin-top:22px}.head{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.ring{--s:0deg;--c:var(--accent);width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--c) var(--s),var(--line) var(--s));display:grid;place-items:center}.ring div{width:78px;height:78px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:2rem}.ring small{font-size:.7rem;color:var(--muted)}
+.sec{margin-top:22px}.sec h3{font-size:1.05rem;display:flex;gap:10px;align-items:center}.rec{direction:ltr;text-align:left;word-break:break-all;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--muted)}
+.f{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.f:last-child{border:0}.dot{width:10px;height:10px;border-radius:50%;margin-top:11px;flex-shrink:0}
+.danger .dot{background:var(--red)}.warning .dot{background:var(--amber)}.info .dot{background:var(--accent2)}.ok .dot{background:var(--accent)}
+.f b{display:block}.f span{color:var(--muted);font-size:.88rem}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+section.s{padding:48px 0 0}h2{font-size:1.6rem;font-weight:900;margin-bottom:12px}ul.l{padding-inline-start:20px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:2px 18px;margin-bottom:10px}summary{cursor:pointer;font-weight:700;padding:12px 0}details p{color:var(--muted);padding-bottom:14px}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.9rem;text-align:center}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 20px;border-radius:12px;z-index:50}
+.skip{position:absolute;inset-inline-start:-999px;top:8px;background:var(--accent);color:#07131b;padding:8px 14px;border-radius:8px;z-index:99}.skip:focus{inset-inline-start:8px}
+@media(max-width:720px){form{grid-template-columns:1fr}.btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+</defs></svg>
+<a class="skip" href="#app">Skip to content</a>
+<header><div class="wrap bar"><a class="logo" href="https://devabdelfatah.github.io/mail-auth-check/en/"><i><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></i><span>Mail Auth Check</span></a>
+<div class="tools"><button class="ib" id="lb" type="button" lang="ar" aria-label="التبديل إلى العربية"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><span>العربية</span></button>
+<button class="ib" id="tb" type="button" aria-label="Toggle dark and light mode"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg></button></div></div></header>
+<main class="wrap"><section class="hero"><span class="pill">Free · Open source · No account</span><h1>Can anyone spoof<br><span>your domain&#x27;s email?</span></h1><p class="lead">Enter a domain to get a score and a detailed report on SPF, DMARC, DKIM and MX records, with a fix for every problem.</p></section>
+<section id="app"><div class="card"><form id="f" novalidate>
+<div><label for="d">Domain</label><input id="d" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" placeholder="example.com"></div>
+<div><label for="s">DKIM selector (optional)</label><input id="s" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="63" placeholder="selector1"></div>
+<button class="btn" id="go" type="submit">Check</button></form>
+<p class="err hidden" id="err" role="alert"></p>
+<div class="chips"><span>Try:</span><button class="chip" type="button" data-d="github.com">github.com</button><button class="chip" type="button" data-d="google.com">google.com</button><button class="chip" type="button" data-d="example.com">example.com</button></div>
+<p class="hint">The check reads public DNS records only. The domain name is sent to Cloudflare DNS over HTTPS to fetch the records, and nothing else is sent.</p></div>
+<div class="card res hidden" id="res" aria-live="polite"><div class="head"><div class="ring" id="ring"><div><b id="gr"></b><small id="sc"></small></div></div><div><h2 id="dn" style="margin:0;direction:ltr;text-align:start"></h2></div></div><div id="secs"></div>
+<div class="acts"><button class="btn g" type="button" id="cp">Copy report</button><button class="btn g" type="button" id="js">Download JSON</button><button class="btn g" type="button" id="nw">Another domain</button></div></div></section>
+<section class="s"><h2>What it checks</h2><ul class="l"><li>SPF: who may send as the domain, the DNS lookup count and how the record ends.</li><li>DMARC: the policy (none, quarantine or reject), the percentage, report addresses and the subdomain policy.</li><li>DKIM: whether the public key exists for a selector you enter, its length and whether it is revoked.</li><li>MX: whether the domain is set up to receive mail.</li></ul></section>
+<section class="s"><h2>Limits</h2><p class="l" style="color:var(--muted)">The tool reads published records only. It does not send mail, verify a real signature or discover DKIM selectors on its own. The score is an estimate from fixed rules, not a security certificate.</p></section>
+<section class="s"><h2>Frequently asked questions</h2><details><summary>Can anyone check any domain?</summary><p>Yes. The records checked are already public in DNS. The tool does not contact the domain&#x27;s mail servers.</p></details><details><summary>What is the difference between SPF, DKIM and DMARC?</summary><p>SPF lists the servers allowed to send, DKIM signs messages with a key, and DMARC ties both to the From address and says what a receiver should do on failure.</p></details><details><summary>How do I find my DKIM selector?</summary><p>Open a real message the domain sent, view the message headers and look for the s= field in DKIM-Signature.</p></details></section></main>
+<footer><div class="wrap">Built by Abdelfattah Abdelhamed · <a href="https://github.com/DevAbdelfatah/mail-auth-check" rel="noopener"><u>Source code</u></a><br>&copy; <span id="yr"></span> · Open source under the MIT license.</div></footer>
+<div id="toast" class="hidden" role="status"></div><script>'use strict';
+const D={"e_invalid": "Enter a valid domain name such as example.com.", "e_sel": "The selector is not valid. Use letters, digits, dots and hyphens only.", "e_net": "Could not fetch DNS records. Check your connection and try again.", "copied": "Copied.", "copyfail": "Could not copy.", "busy": "Checking", "go": "Check", "none": "None", "lookups": "SPF DNS lookups", "secSpf": "SPF", "secDmarc": "DMARC", "secDkim": "DKIM", "secMx": "MX", "rec": "Record", "grade": "Grade", "of": "of 100", "f": {"spf_missing": {"t": "No SPF record", "d": "No TXT record starts with v=spf1. Any server can claim to send as this domain and receivers cannot check it. Add an SPF record that lists your senders and ends with -all or ~all."}, "spf_multiple": {"t": "More than one SPF record", "d": "Several v=spf1 records cause a permanent error (permerror) at many receivers. Merge them into one record."}, "spf_syntax": {"t": "Invalid SPF syntax", "d": "The record has an unknown or incomplete term. Review the syntax, because a receiver may ignore the whole record."}, "spf_lookups_exceeded": {"t": "More than 10 DNS lookups", "d": "SPF allows at most 10 DNS lookups (include, a, mx, ptr, exists, redirect). Going over causes permerror. Remove includes or replace them with ip4 or ip6 ranges."}, "spf_lookups_near": {"t": "Close to the lookup limit", "d": "The record uses 8 or 9 of the 10 allowed lookups. One more include can break it."}, "spf_ptr": {"t": "Uses ptr", "d": "The ptr mechanism is slow and discouraged by RFC 7208. Replace it with ip4, ip6 or include."}, "spf_no_all": {"t": "No all mechanism at the end", "d": "Without all at the end there is no verdict for senders that are not listed. End the record with -all or ~all."}, "spf_plus_all": {"t": "Record ends with +all", "d": "This lets any server in the world send as the domain, which cancels the point of SPF. Use -all or ~all."}, "spf_neutral": {"t": "Record ends with ?all", "d": "The verdict is neutral, so it does not protect against spoofing. Use ~all or -all."}, "spf_softfail": {"t": "Record ends with ~all", "d": "Soft fail: unauthorized mail is usually marked but not rejected. Acceptable. -all is stronger once every legitimate sender is listed."}, "spf_hardfail": {"t": "Record ends with -all", "d": "The strongest verdict: any sender not listed is treated as unauthorized."}, "dmarc_missing": {"t": "No DMARC record", "d": "No TXT record at _dmarc starts with v=DMARC1. Without it receivers do not know what to do with spoofed mail and you get no reports. Start with v=DMARC1; p=none; rua=mailto:address@your-domain."}, "dmarc_multiple": {"t": "More than one DMARC record", "d": "Several records make receivers ignore DMARC. Keep a single record."}, "dmarc_bad_p": {"t": "Invalid p value", "d": "p must be one of none, quarantine or reject."}, "dmarc_p_none": {"t": "Policy p=none (monitoring only)", "d": "No action is taken against spoofed mail. Fine as a start to collect reports, then move to quarantine and then reject."}, "dmarc_p_quarantine": {"t": "Policy p=quarantine", "d": "Failing mail goes to spam. Good. reject is stronger once you are sure legitimate senders pass."}, "dmarc_p_reject": {"t": "Policy p=reject", "d": "The strongest policy: spoofed mail is rejected."}, "dmarc_pct": {"t": "Policy applies to part of the mail (pct={0})", "d": "pct below 100 applies the policy to a share of mail only. Raise it to 100 when ready."}, "dmarc_no_rua": {"t": "No rua reporting address", "d": "Without rua you will not receive the aggregate reports that show who sends as your domain."}, "dmarc_sp_weaker": {"t": "Subdomain policy sp is weaker", "d": "sp is weaker than p, so subdomains are easier to spoof."}, "dkim_missing": {"t": "No DKIM key found for selector {0}", "d": "No TXT record exists at this selector. Confirm the selector name from the DKIM-Signature header of a real message."}, "dkim_revoked": {"t": "DKIM key is revoked", "d": "The p value is empty, which means the key is revoked and signatures using it will fail."}, "dkim_weak": {"t": "DKIM key is probably weak", "d": "The key length looks like 1024 bits or less. 2048 bits is recommended."}, "dkim_testing": {"t": "DKIM is in test mode (t=y)", "d": "Receivers may ignore the result. Remove t=y when testing is finished."}, "dkim_ok": {"t": "DKIM key found and looks valid", "d": "A public key record of reasonable length exists for this selector. This does not prove mail is actually signed."}, "mx_none": {"t": "No MX records", "d": "The domain does not receive mail. If it does not send mail either, the best setup is SPF v=spf1 -all and a DMARC reject policy."}, "mx_null": {"t": "Null MX", "d": "The domain states explicitly that it does not receive mail."}, "mx_ok": {"t": "{0} mail receiving host(s) (MX)", "d": "The domain is set up to receive mail."}}};const CFG={"lang": "en", "other": "../"};
+'use strict';
+/* mail-auth-check core: pure logic plus a resolver-injected analyzer. No DOM access. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.MailAuth = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])$/i;
+
+  function normalizeDomain(raw) {
+    let v = String(raw || '').trim().toLowerCase();
+    v = v.replace(/^[a-z][a-z0-9+.-]*:\/\//, '').replace(/^.*@/, '').split(/[/?#:]/)[0].replace(/\.$/, '');
+    if (!DOMAIN_RE.test(v)) return null;
+    return v;
+  }
+
+  /* Join the quoted chunks of a TXT answer: "abc" "def" -> abcdef */
+  function txtValue(data) {
+    const m = String(data).match(/"((?:[^"\\]|\\.)*)"/g);
+    if (!m) return String(data);
+    return m.map(s => s.slice(1, -1).replace(/\\(.)/g, '$1')).join('');
+  }
+
+  /* ---------- SPF ---------- */
+  function pickSpf(txts) {
+    return txts.filter(t => /^v=spf1(\s|$)/i.test(t.trim()));
+  }
+
+  function parseSpf(record) {
+    const parts = record.trim().split(/\s+/).slice(1);
+    const terms = [];
+    let redirect = null, all = null, bad = false;
+    for (const p of parts) {
+      if (/^redirect=/i.test(p)) { redirect = p.slice(9); terms.push({ mech: 'redirect', value: redirect, q: '+' }); continue; }
+      if (/^exp=/i.test(p)) { terms.push({ mech: 'exp', value: p.slice(4), q: '+' }); continue; }
+      const m = p.match(/^([+\-~?])?(all|include|a|mx|ptr|exists|ip4|ip6)(?:[:=](.*))?$/i);
+      if (!m) { bad = true; terms.push({ mech: 'invalid', value: p, q: '+' }); continue; }
+      const t = { q: m[1] || '+', mech: m[2].toLowerCase(), value: m[3] || '' };
+      if (t.mech === 'all') all = t.q;
+      terms.push(t);
+    }
+    return { terms, redirect, all, bad };
+  }
+
+  /* Count DNS-querying terms recursively, as RFC 7208 section 4.6.4 limits them to 10. */
+  async function analyzeSpf(domain, resolveTxt) {
+    const out = { status: 'ok', record: null, records: [], lookups: 0, all: null, issues: [], tree: [] };
+    const first = await resolveTxt(domain);
+    const recs = pickSpf(first);
+    out.records = recs;
+    if (recs.length === 0) { out.status = 'missing'; out.issues.push({ id: 'spf_missing', level: 'danger', pts: 30 }); return out; }
+    if (recs.length > 1) { out.issues.push({ id: 'spf_multiple', level: 'danger', pts: 25 }); }
+    out.record = recs[0];
+    const seen = new Set([domain]);
+    let ptr = false, syntax = false;
+    async function walk(dom, rec, depth) {
+      const p = parseSpf(rec);
+      if (p.bad) syntax = true;
+      if (depth === 0) out.all = p.all;
+      for (const t of p.terms) {
+        if (t.mech === 'include' || t.mech === 'redirect') {
+          out.lookups++;
+          const target = t.value.toLowerCase();
+          if (!target) { syntax = true; continue; }
+          if (seen.has(target)) { out.tree.push({ from: dom, to: target, loop: true }); continue; }
+          seen.add(target);
+          if (out.lookups > 10) continue;
+          let sub = [];
+          try { sub = pickSpf(await resolveTxt(target)); } catch (e) { sub = []; }
+          out.tree.push({ from: dom, to: target, found: sub.length > 0 });
+          if (sub.length) await walk(target, sub[0], depth + 1);
+        } else if (t.mech === 'a' || t.mech === 'mx' || t.mech === 'exists') {
+          out.lookups++;
+        } else if (t.mech === 'ptr') { out.lookups++; ptr = true; }
+      }
+      if (depth === 0 && p.redirect && p.all === null) { /* all comes from the redirect target */ }
+    }
+    await walk(domain, recs[0], 0);
+    const top = parseSpf(recs[0]);
+    if (syntax) out.issues.push({ id: 'spf_syntax', level: 'warning', pts: 10 });
+    if (out.lookups > 10) out.issues.push({ id: 'spf_lookups_exceeded', level: 'danger', pts: 25 });
+    else if (out.lookups >= 8) out.issues.push({ id: 'spf_lookups_near', level: 'warning', pts: 4 });
+    if (ptr) out.issues.push({ id: 'spf_ptr', level: 'warning', pts: 5 });
+    if (top.all === null && !top.redirect) out.issues.push({ id: 'spf_no_all', level: 'warning', pts: 15 });
+    else if (top.all === '+') out.issues.push({ id: 'spf_plus_all', level: 'danger', pts: 30 });
+    else if (top.all === '?') out.issues.push({ id: 'spf_neutral', level: 'warning', pts: 10 });
+    else if (top.all === '~') out.issues.push({ id: 'spf_softfail', level: 'info', pts: 0 });
+    else if (top.all === '-') out.issues.push({ id: 'spf_hardfail', level: 'ok', pts: 0 });
+    if (out.issues.length === 0 || out.issues.every(i => i.level === 'ok' || i.level === 'info')) out.status = 'ok'; else out.status = 'issues';
+    return out;
+  }
+
+  /* ---------- DMARC ---------- */
+  function parseDmarc(record) {
+    const tags = {};
+    for (const part of record.split(';')) {
+      const i = part.indexOf('=');
+      if (i < 0) continue;
+      tags[part.slice(0, i).trim().toLowerCase()] = part.slice(i + 1).trim();
+    }
+    return tags;
+  }
+  const RANK = { none: 0, quarantine: 1, reject: 2 };
+  async function analyzeDmarc(domain, resolveTxt) {
+    const out = { status: 'ok', record: null, tags: {}, issues: [] };
+    let txts = [];
+    txts = (await resolveTxt('_dmarc.' + domain)).filter(t => /^v=DMARC1\s*(;|$)/i.test(t.trim()));
+    if (txts.length === 0) { out.status = 'missing'; out.issues.push({ id: 'dmarc_missing', level: 'danger', pts: 35 }); return out; }
+    if (txts.length > 1) out.issues.push({ id: 'dmarc_multiple', level: 'danger', pts: 25 });
+    out.record = txts[0];
+    const t = parseDmarc(txts[0]);
+    out.tags = t;
+    const p = (t.p || '').toLowerCase();
+    if (!(p in RANK)) out.issues.push({ id: 'dmarc_bad_p', level: 'danger', pts: 25 });
+    else if (p === 'none') out.issues.push({ id: 'dmarc_p_none', level: 'warning', pts: 15 });
+    else if (p === 'quarantine') out.issues.push({ id: 'dmarc_p_quarantine', level: 'info', pts: 3 });
+    else out.issues.push({ id: 'dmarc_p_reject', level: 'ok', pts: 0 });
+    if (t.pct !== undefined) {
+      const n = parseInt(t.pct, 10);
+      if (!isNaN(n) && n < 100 && p !== 'none') out.issues.push({ id: 'dmarc_pct', level: 'warning', pts: 8, args: [String(n)] });
+    }
+    if (!t.rua) out.issues.push({ id: 'dmarc_no_rua', level: 'warning', pts: 5 });
+    const sp = (t.sp || '').toLowerCase();
+    if (sp in RANK && p in RANK && RANK[sp] < RANK[p]) out.issues.push({ id: 'dmarc_sp_weaker', level: 'warning', pts: 5 });
+    out.status = out.issues.some(i => i.level === 'danger' || i.level === 'warning') ? 'issues' : 'ok';
+    return out;
+  }
+
+  /* ---------- DKIM ---------- */
+  function b64len(s) {
+    const clean = s.replace(/\s+/g, '');
+    if (!clean) return 0;
+    const pad = (clean.match(/=+$/) || [''])[0].length;
+    return Math.floor(clean.length * 3 / 4) - pad;
+  }
+  async function analyzeDkim(domain, selector, resolveTxt) {
+    const out = { status: 'ok', selector, record: null, issues: [] };
+    const name = selector + '._domainkey.' + domain;
+    const txts = (await resolveTxt(name)).filter(t => /v=DKIM1/i.test(t) || /(^|;)\s*p=/i.test(t));
+    if (!txts.length) { out.status = 'missing'; out.issues.push({ id: 'dkim_missing', level: 'warning', pts: 0, args: [selector] }); return out; }
+    out.record = txts[0];
+    const tags = parseDmarc(txts[0]);
+    if (!tags.p) { out.issues.push({ id: 'dkim_revoked', level: 'warning', pts: 0 }); out.status = 'issues'; return out; }
+    if ((tags.k || 'rsa').toLowerCase() === 'rsa') {
+      const bytes = b64len(tags.p);
+      if (bytes < 250) { out.issues.push({ id: 'dkim_weak', level: 'warning', pts: 0 }); out.status = 'issues'; return out; }
+    }
+    if (/^y$/i.test(tags.t || '') || /(^|:)y(:|$)/i.test(tags.t || '')) out.issues.push({ id: 'dkim_testing', level: 'info', pts: 0 });
+    out.issues.push({ id: 'dkim_ok', level: 'ok', pts: 0 });
+    return out;
+  }
+
+  /* ---------- MX ---------- */
+  async function analyzeMx(domain, resolveMx) {
+    const out = { status: 'ok', hosts: [], issues: [] };
+    const hosts = await resolveMx(domain);
+    out.hosts = hosts;
+    if (!hosts.length) { out.status = 'none'; out.issues.push({ id: 'mx_none', level: 'info', pts: 0 }); }
+    else if (hosts.length === 1 && hosts[0].exchange === '.') { out.issues.push({ id: 'mx_null', level: 'info', pts: 0 }); }
+    else out.issues.push({ id: 'mx_ok', level: 'ok', pts: 0, args: [String(hosts.length)] });
+    return out;
+  }
+
+  function grade(score) { return score >= 90 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 40 ? 'D' : 'F'; }
+
+  async function analyze(rawDomain, opts, resolvers) {
+    const domain = normalizeDomain(rawDomain);
+    if (!domain) { const e = new Error('invalid_domain'); e.code = 'invalid_domain'; throw e; }
+    const [spf, dmarc, mx] = await Promise.all([
+      analyzeSpf(domain, resolvers.txt), analyzeDmarc(domain, resolvers.txt), analyzeMx(domain, resolvers.mx)]);
+    let dkim = null;
+    const sel = ((opts && opts.selector) || '').trim().toLowerCase();
+    if (sel) {
+      if (!/^[a-z0-9]([a-z0-9._-]{0,62}[a-z0-9])?$/.test(sel)) { const e = new Error('invalid_selector'); e.code = 'invalid_selector'; throw e; }
+      dkim = await analyzeDkim(domain, sel, resolvers.txt);
+    }
+    let score = 100;
+    for (const i of [...spf.issues, ...dmarc.issues]) score -= i.pts;
+    score = Math.max(0, Math.min(100, score));
+    return { domain, score, grade: grade(score), spf, dmarc, dkim, mx };
+  }
+
+  return { normalizeDomain, txtValue, pickSpf, parseSpf, analyzeSpf, parseDmarc, analyzeDmarc, analyzeDkim, analyzeMx, grade, analyze, b64len };
+});
+
+const $=s=>document.querySelector(s);
+const T=(k,...a)=>(D[k]||k).replace(/\{(\d+)\}/g,(m,i)=>a[i]??'');
+const FT=(id,args)=>{const f=D.f[id];const fill=s=>s.replace(/\{(\d+)\}/g,(m,i)=>(args||[])[i]??'');return{t:fill(f.t),d:fill(f.d)}};
+const r=document.documentElement;
+try{localStorage.setItem('dev-lang',CFG.lang);r.dataset.theme=localStorage.getItem('dev-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(x){}
+$('#yr').textContent=new Date().getFullYear();
+$('#tb').onclick=()=>{const t=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('dev-theme',t)}catch(x){}};
+$('#lb').onclick=()=>{try{localStorage.setItem('dev-lang',CFG.lang==='ar'?'en':'ar')}catch(x){}location.href=CFG.other||'./'};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hidden'),2200)}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+/* DNS over HTTPS (Cloudflare JSON API, Google as fallback) */
+async function doh(name,type){
+  const urls=['https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(name)+'&type='+type,'https://dns.google/resolve?name='+encodeURIComponent(name)+'&type='+type];
+  let lastErr;
+  for(const u of urls){
+    try{const res=await fetch(u,{headers:{accept:'application/dns-json'}});if(!res.ok)throw Error('http '+res.status);const j=await res.json();
+      if(j.Status===0||j.Status===3)return j.Answer||[];throw Error('dns status '+j.Status)}catch(e){lastErr=e}
+  }
+  throw lastErr;
+}
+const resolvers={
+  txt:async n=>(await doh(n,'TXT')).filter(a=>a.type===16).map(a=>MailAuth.txtValue(a.data)),
+  mx:async n=>(await doh(n,'MX')).filter(a=>a.type===15).map(a=>{const p=String(a.data).split(' ');return{priority:+p[0],exchange:(p[1]||'').replace(/\.$/,'')||'.'}})
+};
+let last=null;
+function section(title,rec,issues,extra){
+  const s=el('div','sec');const h=el('h3','',title);s.append(h);
+  if(extra)s.append(el('p','hint',extra));
+  if(rec!==undefined){s.append(el('div','rec',rec||T('none')))}
+  for(const i of issues){const t=FT(i.id,i.args);const row=el('div','f '+i.level);row.append(el('span','dot'));const c=el('div');c.append(el('b','',t.t),el('span','',t.d));row.append(c);s.append(row)}
+  return s;
+}
+function render(r){
+  last=r;
+  const c=r.score>=75?'var(--accent)':r.score>=40?'var(--amber)':'var(--red)';
+  $('#gr').textContent=r.grade;$('#sc').textContent=r.score+' '+T('of');$('#dn').textContent=r.domain;
+  $('#ring').style.setProperty('--s',r.score*3.6+'deg');$('#ring').style.setProperty('--c',c);
+  const box=$('#secs');box.replaceChildren();
+  box.append(section(T('secSpf'),r.spf.record,r.spf.issues,T('lookups')+': '+r.spf.lookups+' / 10'));
+  box.append(section(T('secDmarc'),r.dmarc.record,r.dmarc.issues));
+  if(r.dkim)box.append(section(T('secDkim')+' ('+r.dkim.selector+')',r.dkim.record,r.dkim.issues));
+  box.append(section(T('secMx'),r.mx.hosts.map(h=>h.priority+' '+h.exchange).join('\n'),r.mx.issues));
+  $('#res').classList.remove('hidden');$('#res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function reportText(r){
+  const lines=['Mail Auth Check',r.domain+'  '+r.grade+' ('+r.score+'/100)',''];
+  const add=(name,rec,issues)=>{lines.push('== '+name+' ==');if(rec)lines.push(rec);for(const i of issues){const t=FT(i.id,i.args);lines.push('- '+t.t+': '+t.d)}lines.push('')};
+  add('SPF',r.spf.record,r.spf.issues);add('DMARC',r.dmarc.record,r.dmarc.issues);if(r.dkim)add('DKIM '+r.dkim.selector,r.dkim.record,r.dkim.issues);add('MX',r.mx.hosts.map(h=>h.priority+' '+h.exchange).join(', '),r.mx.issues);
+  return lines.join('\n');
+}
+function showErr(m){const e=$('#err');e.textContent=m;e.classList.remove('hidden')}
+$('#f').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('#err').classList.add('hidden');
+  const b=$('#go');b.disabled=true;b.textContent=T('busy')+'...';
+  try{render(await MailAuth.analyze($('#d').value,{selector:$('#s').value},resolvers))}
+  catch(e){showErr(e.code==='invalid_domain'?T('e_invalid'):e.code==='invalid_selector'?T('e_sel'):T('e_net'))}
+  finally{b.disabled=false;b.textContent=T('go')}
+});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('#d').value=b.dataset.d;$('#d').focus()});
+$('#cp').onclick=async()=>{if(!last)return;try{await navigator.clipboard.writeText(reportText(last));toast(T('copied'))}catch(x){toast(T('copyfail'))}};
+$('#js').onclick=()=>{if(!last)return;const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));a.download='mail-auth-'+last.domain+'.json';document.body.append(a);a.click();a.remove()};
+$('#nw').onclick=()=>{$('#d').value='';$('#s').value='';$('#res').classList.add('hidden');scrollTo({top:0,behavior:'smooth'});$('#d').focus()};
+</script></body></html>
