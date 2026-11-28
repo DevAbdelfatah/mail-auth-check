@@ -40,7 +40,7 @@ function render(r){
   $('#gr').textContent=r.grade;$('#sc').textContent=r.score+' '+T('of');$('#dn').textContent=r.domain;
   $('#ring').style.setProperty('--s',r.score*3.6+'deg');$('#ring').style.setProperty('--c',c);
   const box=$('#secs');box.replaceChildren();
-  box.append(section(T('secSpf'),r.spf.record,r.spf.issues,T('lookups')+': '+r.spf.lookups+' / 10'));
+  box.append(section(T('secSpf'),r.spf.record,r.spf.issues,T('lookups')+': \u2066'+r.spf.lookups+' / 10\u2069'));
   box.append(section(T('secDmarc'),r.dmarc.record,r.dmarc.issues));
   if(r.dkim)box.append(section(T('secDkim')+' ('+r.dkim.selector+')',r.dkim.record,r.dkim.issues));
   box.append(section(T('secMx'),r.mx.hosts.map(h=>h.priority+' '+h.exchange).join('\n'),r.mx.issues));
