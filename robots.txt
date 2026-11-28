@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://devabdelfatah.github.io/mail-auth-check/sitemap.xml
